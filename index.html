@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi Calendario">
+  <title>Mi Calendario Privado</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="auth-view" class="auth-shell">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="eyebrow">Calendario privado</p>
+      <h1 id="auth-title">Tus días, en orden.</h1>
+      <p class="auth-copy" id="auth-copy">Crea una cuenta para guardar tu calendario en este navegador.</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Acceso">
+        <button id="login-tab" class="auth-tab active" type="button" role="tab" aria-selected="true">Entrar</button>
+        <button id="register-tab" class="auth-tab" type="button" role="tab" aria-selected="false">Crear cuenta</button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <label id="name-field" class="field hidden">
+          <span>Nombre</span>
+          <input id="name-input" name="name" autocomplete="name" maxlength="40" placeholder="Tu nombre">
+        </label>
+        <label class="field">
+          <span>Usuario</span>
+          <input id="username-input" name="username" autocomplete="username" minlength="3" maxlength="30" placeholder="nombre-de-usuario" required>
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input id="password-input" name="password" type="password" autocomplete="current-password" minlength="4" maxlength="100" placeholder="Mínimo 4 caracteres" required>
+        </label>
+        <p id="auth-error" class="form-error" role="alert"></p>
+        <button class="primary-button" type="submit" id="auth-submit">Entrar</button>
+      </form>
+      <button id="guest-button" class="auth-guest-button" type="button">Continuar sin cuenta</button>
+      <p class="privacy-note">Las cuentas y eventos se guardan únicamente en este navegador.</p>
+    </section>
+  </div>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span></div>
+          <strong>Agenda</strong>
+        </div>
+
+        <button id="new-event-button" class="primary-button new-event" type="button">
+          <span aria-hidden="true">+</span> Nuevo evento
+        </button>
+
+        <nav class="sidebar-nav" aria-label="Navegación">
+          <button class="nav-item active" type="button" data-view="month">
+            <span class="nav-icon" aria-hidden="true">▦</span> Mes
+          </button>
+          <button class="nav-item" type="button" data-view="today">
+            <span class="nav-icon" aria-hidden="true">•</span> Hoy
+          </button>
+        </nav>
+
+        <div class="mobile-actions" aria-label="Acciones rápidas">
+          <button id="mobile-new-event" class="mobile-action primary-mobile-action" type="button" aria-label="Nuevo evento">+</button>
+          <button id="mobile-logout-button" class="mobile-action" type="button" aria-label="Cerrar sesión">↪</button>
+        </div>
+
+        <div class="category-list">
+          <p>Calendarios</p>
+          <div><span class="category-dot personal"></span> Personal</div>
+          <div><span class="category-dot work"></span> Trabajo</div>
+          <div><span class="category-dot health"></span> Salud</div>
+        </div>
+      </div>
+
+      <div class="user-menu">
+        <div class="avatar" id="user-avatar">U</div>
+        <div class="user-meta">
+          <strong id="user-name">Usuario</strong>
+          <span id="user-username">@usuario</span>
+        </div>
+        <button id="logout-button" class="icon-button" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">↪</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="calendar-header">
+        <div>
+          <p id="today-label" class="today-label"></p>
+          <h2 id="month-title"></h2>
+        </div>
+        <div class="calendar-controls">
+          <button id="today-button" class="secondary-button" type="button">Hoy</button>
+          <div class="arrow-controls">
+            <button id="previous-button" class="icon-button" type="button" aria-label="Mes anterior">←</button>
+            <button id="next-button" class="icon-button" type="button" aria-label="Mes siguiente">→</button>
+          </div>
+        </div>
+      </header>
+      <p id="storage-warning" class="form-error hidden" role="status"></p>
+
+      <section class="calendar-wrap" aria-label="Calendario mensual">
+        <div class="weekday-row" aria-hidden="true">
+          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </section>
+      <section id="day-view" class="day-view hidden" aria-label="Agenda diaria">
+        <div id="day-event-list" class="day-event-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="event-dialog">
+    <form id="event-form">
+      <header class="dialog-header">
+        <div>
+          <p class="eyebrow">Agenda</p>
+          <h3 id="dialog-title">Nuevo evento</h3>
+        </div>
+        <button id="close-dialog" class="icon-button" type="button" aria-label="Cerrar">×</button>
+      </header>
+
+      <input id="event-id" type="hidden">
+      <label class="field">
+        <span>Título</span>
+        <input id="event-title" maxlength="80" placeholder="¿Qué tienes planeado?" required>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Fecha</span>
+          <input id="event-date" type="date" required>
+        </label>
+        <label class="field">
+          <span>Hora</span>
+          <input id="event-time" type="time">
+        </label>
+      </div>
+      <label class="field">
+        <span>Calendario</span>
+        <select id="event-category">
+          <option value="personal">Personal</option>
+          <option value="work">Trabajo</option>
+          <option value="health">Salud</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Notas</span>
+        <textarea id="event-description" rows="3" maxlength="300" placeholder="Añade detalles opcionales"></textarea>
+      </label>
+      <p id="event-error" class="form-error" role="alert"></p>
+      <footer class="dialog-footer">
+        <button id="delete-event" class="danger-button hidden" type="button">Eliminar</button>
+        <button class="primary-button" type="submit">Guardar evento</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>
